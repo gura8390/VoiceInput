@@ -137,3 +137,18 @@ BF16 的短句热态响应更快，长段、冷启动首条和加载资源峰值
 最终载荷与本轮起点 1.0.0 各三轮匹配测量：混合峰私有提交 3835.67→3215.84 MiB（减少 16.16%）；末段私有提交 3133.70→2364.10 MiB（减少 24.56%）；真实 CLI 峰私有提交 3543.66→2596.32 MiB（减少 26.73%）；CLI 单 worker 内核工作集峰 2099.28→1931.48 MiB（减少 7.99%）。稳态工作集基本相同；部分请求存在几十至数百毫秒代价，冷首句也有不利轮次，具体范围和逐阶段结果保留在报告。
 
 CPU noRepack 初筛减少约 205 MiB，但完整文件 JSON 中一个时间戳改变 80 ms，已归因并撤回。ORT1.32、All99 离线缓存、固定对齐器线程及 Vulkan host-visible 开关均未形成合适的整体收益。保持原 CPU repack、ORT1.24、线程和 Vulkan 路线。严格回归覆盖两型号、完整 float32 编码、52.6／157.8 秒媒体导出和实际 10／120 秒生命周期。详见 [持续内存优化报告](memory-optimization.md)。
+
+## 0.6.0-p3：1.7B INT4/Q4_K 量化替换与内存/CPU 调优
+
+2026 年 12 月 9 日，将默认 1.7B 从原 FP16 ONNX + Q5_K_M GGUF 切换为上游 Qwen3-ASR-1.7B-gguf.zip（INT4 ONNX + Q4_K GGUF，自动映射文件名并转换 .weights.bin），并在同量化模型下完成两轮 ORT 内存/CPU 调优扫描。严格拆分“换模型”与“调参数”两项变量：
+
+- **仅换模型（FP16/Q5 → INT4/Q4，同 8 线程）**：磁盘体积 -30.3%（2,107 → 1,468 MB），进程树峰值私有提交 -34.9%（2,852 → 1,858 MiB），热态稳态工作集 -64.3%（740 → 264 MiB），Vulkan 显存模型缓冲 -12.0%，冷启动首句 -30.0%，14 条热态混合 -46.2%，16 条语料平均字符相似度 98.21%。
+- **同量化模型再调优（8t → 6t + onnx_arena_shrink + onnx_device_initializers）**：16/16 逐字完全一致，进程树总 CPU 时间再降 6.1%（24.02 → 22.55 s），峰值/稳态私有提交微降 ~4 MiB，单句热态增加约 17 ms。关闭 onnx_prepacking、encoder_frontend_arena、onnx_memory_pattern 或将线程降至 ≤4 均因 CPU/延迟代价远大于内存收益而拒绝。
+
+相关报告已与本记录同目录归档：
+
+- [Qwen3-ASR 1.7B 量化版（INT4/Q4_K）对比测试报告](qwen3-1.7b-int4-benchmark.md)
+- [0.6.0-p3 1.7B 量化替换与内存/CPU 深度调优结项报告](qwen3-1.7b-int4-tuning-report.md)
+- [GGML 三版本横向对比](ggml-three-versions-comparison.md)
+- [GGML Vulkan 编码器研究](ggml-vulkan-encoder-research.md)
+- [历史 CUDA 路线对照](previous-cuda-comparison.md)
