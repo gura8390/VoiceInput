@@ -58,24 +58,24 @@ const ASR_06: &[ModelFile] = &[
 
 const ASR_17: &[ModelFile] = &[
     ModelFile {
-        zip_path: "Qwen3-ASR-1.7B/qwen3_asr_encoder_frontend.onnx",
+        zip_path: "qwen3_asr_encoder_frontend.int4.onnx",
         install_name: "qwen3_asr_encoder_frontend.onnx",
-        size: 24_063_978,
-        sha256: "fc288ba9a0ca732251b33628c803cd5188d3dd77a2cd7336f0f0fd37969ed4cd",
+        size: 20_876_699,
+        sha256: "9cda7769acc0f1c3077600156b59759abfdeda46c2bbab3610b6ce47cee70e90",
         externalize: true,
     },
     ModelFile {
-        zip_path: "Qwen3-ASR-1.7B/qwen3_asr_encoder_backend.onnx",
+        zip_path: "qwen3_asr_encoder_backend.int4.onnx",
         install_name: "qwen3_asr_encoder_backend.onnx",
-        size: 611_276_553,
-        sha256: "4b0b1e34e8393f29222006aae0719283b0ff28b61f289b6ff8377b3ddbda27e3",
+        size: 164_740_452,
+        sha256: "1b97a39201050521f63374131557b033b758f8ae7d2a3d6efaa0f9d8900bab9a",
         externalize: true,
     },
     ModelFile {
-        zip_path: "Qwen3-ASR-1.7B/qwen3_asr_llm.gguf",
+        zip_path: "qwen3_asr_llm.q4_k.gguf",
         install_name: "qwen3_asr_llm.gguf",
-        size: 1_471_800_896,
-        sha256: "89e198470f41d487ab5b6b8a36a35400b3b1534451c4499236983050fe9193e5",
+        size: 1_282_434_624,
+        sha256: "8eb99f67d9bcd882e825344e05b0e60ae77bc0b2830f972a7b4b013e91ea14a6",
         externalize: false,
     },
 ];
@@ -112,9 +112,9 @@ const SILERO: &[ModelFile] = &[ModelFile {
     externalize: false,
 }];
 
-/// 0.6B and the aligner are the INT4/Q4_K packages from HaujetZhao/Qwen3-ASR-GGUF.
-/// 1.7B stays the original FP16 ONNX + Q5_K_M GGUF. That layout matches
-/// CapsWriter-Offline `Qwen3-ASR-1.7B-q5_k.zip`, not the GGUF repo's INT4 zip.
+/// 0.6B, 1.7B, and the aligner all use the INT4/Q4_K packages from
+/// HaujetZhao/Qwen3-ASR-GGUF. 1.7B maps its inner .int4.onnx/.q4_k.gguf
+/// members onto the existing runtime filenames for seamless upgrades.
 const PACKAGES: &[Package] = &[
     Package {
         id: "asr-0.6b",
@@ -129,9 +129,9 @@ const PACKAGES: &[Package] = &[
     Package {
         id: "asr-1.7b",
         title: "Qwen3-ASR 1.7B",
-        url: "https://github.com/HaujetZhao/CapsWriter-Offline/releases/download/models/Qwen3-ASR-1.7B-q5_k.zip",
-        size: 1_951_570_656,
-        sha256: "f40040fe62a5ef0c09f8699fdbcb30f18bb8ae2bcd515ed4954e1f62b8b0e88f",
+        url: "https://github.com/HaujetZhao/Qwen3-ASR-GGUF/releases/download/models/Qwen3-ASR-1.7B-gguf.zip",
+        size: 1_410_584_479,
+        sha256: "080746b8235d55a2f6bfaf1a8bf21f2107c4a29045a48d95c79e454cd42f5bf0",
         install_dir: "models/Qwen3-ASR/Qwen3-ASR-1.7B",
         kind: PackageKind::Zip,
         files: ASR_17,
@@ -269,19 +269,19 @@ mod tests {
         assert!(install_layout_matches_runtime());
         assert_eq!(
             ASR_17[0].sha256,
-            "fc288ba9a0ca732251b33628c803cd5188d3dd77a2cd7336f0f0fd37969ed4cd"
+            "9cda7769acc0f1c3077600156b59759abfdeda46c2bbab3610b6ce47cee70e90"
         );
         assert_eq!(
             ASR_17[2].sha256,
-            "89e198470f41d487ab5b6b8a36a35400b3b1534451c4499236983050fe9193e5"
+            "8eb99f67d9bcd882e825344e05b0e60ae77bc0b2830f972a7b4b013e91ea14a6"
         );
         assert!(
             asr_package(AsrModel::Qwen3Asr17B)
                 .url
-                .contains("Qwen3-ASR-1.7B-q5_k.zip")
+                .contains("Qwen3-ASR-1.7B-gguf.zip")
         );
         assert!(
-            !asr_package(AsrModel::Qwen3Asr17B)
+            asr_package(AsrModel::Qwen3Asr17B)
                 .url
                 .contains("Qwen3-ASR-GGUF")
         );

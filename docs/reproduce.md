@@ -83,11 +83,11 @@ Copy-Item '.\assets\text\rules_default.txt' '.\dist\app\config\hot-rule.txt'
 | 包 ID | 模型名称 | 官方直链 URL | 压缩包/单文件大小 (B) | 压缩包/单文件 SHA-256 | 目标目录 |
 | --- | --- | --- | ---: | --- | --- |
 | `asr-0.6b` | Qwen3-ASR 0.6B (INT4/Q4_K) | `https://github.com/HaujetZhao/Qwen3-ASR-GGUF/releases/download/models/Qwen3-ASR-0.6B-gguf.zip` | `563976147` | `3684b9cac9978a93c82ceeb93448bb5027c0b2beaf2e0affa35190ba20e545ff` | `models/Qwen3-ASR/Qwen3-ASR-0.6B` |
-| `asr-1.7b` | Qwen3-ASR 1.7B (FP16/Q5_K_M，默认) | `https://github.com/HaujetZhao/CapsWriter-Offline/releases/download/models/Qwen3-ASR-1.7B-q5_k.zip` | `1951570656` | `f40040fe62a5ef0c09f8699fdbcb30f18bb8ae2bcd515ed4954e1f62b8b0e88f` | `models/Qwen3-ASR/Qwen3-ASR-1.7B` |
+| `asr-1.7b` | Qwen3-ASR 1.7B (INT4/Q4_K，默认) | `https://github.com/HaujetZhao/Qwen3-ASR-GGUF/releases/download/models/Qwen3-ASR-1.7B-gguf.zip` | `1410584479` | `080746b8235d55a2f6bfaf1a8bf21f2107c4a29045a48d95c79e454cd42f5bf0` | `models/Qwen3-ASR/Qwen3-ASR-1.7B` |
 | `aligner-0.6b` | Qwen3-ForcedAligner 0.6B (INT4/Q4_K) | `https://github.com/HaujetZhao/Qwen3-ASR-GGUF/releases/download/models/Qwen3-ForceAligner-0.6B-gguf.zip` | `504734961` | `d9c16a2db3293c0c4120b0291d5d0fcfa208d842577092ca49cecc08a4690fb7` | `models/Qwen3-ForcedAligner/Qwen3-ForcedAligner-0.6B` |
 | `silero-vad` | Silero VAD (可选) | `https://raw.githubusercontent.com/snakers4/silero-vad/57053ec6ef95ab4704d380e3ff5b98c2f093586c/src/silero_vad/data/silero_vad.onnx` | `2204103` | `f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31` | `models/silero` |
 
-> **注意**：`asr-1.7b` 对应的是 `CapsWriter-Offline` 的 `Qwen3-ASR-1.7B-q5_k.zip`（原 FP16 ONNX + Q5_K_M GGUF），**不是** `Qwen3-ASR-GGUF` 的 `Qwen3-ASR-1.7B-gguf.zip`（那套是 INT4/Q4_K 且文件名不同）。
+> **说明**：自 `0.6.0-p3` 起，`asr-1.7b` 切换为 `Qwen3-ASR-GGUF` 的 `Qwen3-ASR-1.7B-gguf.zip`（INT4 ONNX + Q4_K GGUF），自动映射至既有文件名并转换 `.weights.bin`，峰值私有提交直降 ~35%、热态工作集直降 ~64%。
 
 #### 解压成员明细与外置权重规则
 
@@ -98,9 +98,9 @@ Copy-Item '.\assets\text\rules_default.txt' '.\dist\app\config\hot-rule.txt'
 | `asr-0.6b` | `qwen3_asr_encoder_frontend.int4.onnx` | `qwen3_asr_encoder_frontend.int4.onnx` | `20343991` | `8c29d210b934f377983c0daa28d276f36cbc9a8a823d59d3afc5da2fd8eda2f6` | 是 |
 | `asr-0.6b` | `qwen3_asr_encoder_backend.int4.onnx` | `qwen3_asr_encoder_backend.int4.onnx` | `94750816` | `95b8ed080ef99e28de62523ea0d70fb5b1383f17d4238464a265b3454eaaaa55` | 是 |
 | `asr-0.6b` | `qwen3_asr_llm.q4_k.gguf` | `qwen3_asr_llm.q4_k.gguf` | `484215360` | `38a5492b88292dcb14c48fb939212da8223ec8d1e19b29d6e2751f26c0754cdd` | 否 |
-| `asr-1.7b` | `Qwen3-ASR-1.7B/qwen3_asr_encoder_frontend.onnx` | `qwen3_asr_encoder_frontend.onnx` | `24063978` | `fc288ba9a0ca732251b33628c803cd5188d3dd77a2cd7336f0f0fd37969ed4cd` | 是 |
-| `asr-1.7b` | `Qwen3-ASR-1.7B/qwen3_asr_encoder_backend.onnx` | `qwen3_asr_encoder_backend.onnx` | `611276553` | `4b0b1e34e8393f29222006aae0719283b0ff28b61f289b6ff8377b3ddbda27e3` | 是 |
-| `asr-1.7b` | `Qwen3-ASR-1.7B/qwen3_asr_llm.gguf` | `qwen3_asr_llm.gguf` | `1471800896` | `89e198470f41d487ab5b6b8a36a35400b3b1534451c4499236983050fe9193e5` | 否 |
+| `asr-1.7b` | `qwen3_asr_encoder_frontend.int4.onnx` | `qwen3_asr_encoder_frontend.onnx` | `20876699` | `9cda7769acc0f1c3077600156b59759abfdeda46c2bbab3610b6ce47cee70e90` | 是 |
+| `asr-1.7b` | `qwen3_asr_encoder_backend.int4.onnx` | `qwen3_asr_encoder_backend.onnx` | `164740452` | `1b97a39201050521f63374131557b033b758f8ae7d2a3d6efaa0f9d8900bab9a` | 是 |
+| `asr-1.7b` | `qwen3_asr_llm.q4_k.gguf` | `qwen3_asr_llm.gguf` | `1282434624` | `8eb99f67d9bcd882e825344e05b0e60ae77bc0b2830f972a7b4b013e91ea14a6` | 否 |
 | `aligner-0.6b` | `qwen3_aligner_encoder_frontend.int4.onnx` | `qwen3_aligner_encoder_frontend.int4.onnx` | `20876727` | `858ea960c7feaf48a8787cb4a375e70216f99899cc229b174a6ebfdebd4f6e59` | 是 |
 | `aligner-0.6b` | `qwen3_aligner_encoder_backend.int4.onnx` | `qwen3_aligner_encoder_backend.int4.onnx` | `164176179` | `7c8931be70a64cd75be1671d714e9497d0bc2ef7943ffc9024807f71d24855b1` | 是 |
 | `aligner-0.6b` | `qwen3_aligner_llm.q4_k.gguf` | `qwen3_aligner_llm.q4_k.gguf` | `484399552` | `c2608b44866ac790fb0f9f542ae4a473c49fde03a7a2eb5b5370cc095b78dc8b` | 否 |
